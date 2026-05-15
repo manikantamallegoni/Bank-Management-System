@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | BANKMANAGEMENT PJ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-900 flex min-h-screen items-center justify-center p-4">
+
+    <div class="w-full max-w-md animate-fade-in">
+        <!-- Logo -->
+        <div class="flex items-center justify-center gap-3 mb-10">
+            <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-slate-900 shadow-2xl">
+                <i data-lucide="shield-check" class="w-7 h-7"></i>
+            </div>
+            <span class="font-bold text-3xl tracking-tight text-white">BANKMANAGEMENT PJ Admin</span>
+        </div>
+
+        <div class="bg-slate-800/50 backdrop-blur-xl border border-slate-700 p-8 rounded-[2.5rem] shadow-2xl">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-white">Administrative Access</h1>
+                <p class="text-slate-400 mt-2">Authorized personnel only. All access is logged.</p>
+            </div>
+
+            <form id="admin-login-form" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-1.5 ml-1">Admin Identifier</label>
+                    <div class="relative">
+                        <i data-lucide="user-cog" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"></i>
+                        <input type="text" name="email" required placeholder="Admin ID or Email" 
+                            class="w-full pl-12 pr-4 py-3.5 bg-slate-900/50 border border-slate-700 rounded-2xl text-white focus:ring-2 focus:ring-white/20 focus:border-transparent outline-none transition-all placeholder:text-slate-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-1.5 ml-1">Secret Key</label>
+                    <div class="relative">
+                        <i data-lucide="key" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"></i>
+                        <input type="password" name="password" required placeholder="••••••••" 
+                            class="w-full pl-12 pr-4 py-3.5 bg-slate-900/50 border border-slate-700 rounded-2xl text-white focus:ring-2 focus:ring-white/20 focus:border-transparent outline-none transition-all placeholder:text-slate-600">
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full py-4 bg-white text-slate-900 font-bold rounded-2xl hover:bg-slate-100 transition-all shadow-xl active:scale-95 disabled:opacity-50">
+                    Enter Portal
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <a href="login.html" class="text-sm text-slate-400 hover:text-white transition-colors">Return to Customer Login</a>
+            </div>
+        </div>
+
+        <div class="mt-12 text-center">
+            <p class="text-[10px] text-slate-600 uppercase tracking-widest font-bold">Secure Terminal 4.2.0-PRO</p>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            App.setLoading('submit-btn', true);
+            try {
+                // Using same login endpoint, backend should handle roles
+                const response = await App.fetch('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                
+                if (response && response.token) {
+                    localStorage.setItem('token', response.token);
+                    localStorage.setItem('isAdmin', 'true');
+                    App.showToast('Admin access granted', 'success');
+                    setTimeout(() => window.location.href = 'index.html', 1000);
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                App.setLoading('submit-btn', false);
+            }
+        });
+    </script>
+</body>
+</html>
